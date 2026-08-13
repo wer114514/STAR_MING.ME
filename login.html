@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - Star_Ming的个人网站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: url('star.jpg') center/cover fixed;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-links a:hover {
+            color: white;
+            border-bottom-color: #66ccff;
+        }
+        .nav-links .admin-link {
+            color: #ffd700;
+            border-bottom-color: #ffd700;
+        }
+        .nav-links .admin-link:hover {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+        .user-info {
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 30px;
+        }
+        .user-info strong {
+            opacity: 1;
+            color: #66ccff;
+        }
+        .login-box {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            padding: 50px 45px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            width: 100%;
+            max-width: 400px;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            text-align: center;
+            margin-top: 80px;
+        }
+        .login-box h1 { font-size: 32px; margin-bottom: 8px; }
+        .login-box .sub { opacity: 0.6; font-size: 14px; margin-bottom: 30px; }
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.08);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .login-box input:focus {
+            border-color: #66ccff;
+            background: rgba(255,255,255,0.15);
+        }
+        .login-box input::placeholder { color: rgba(255,255,255,0.5); }
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            color: #222;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 8px;
+        }
+        .login-box button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        .login-box .links { margin-top: 20px; font-size: 14px; opacity: 0.7; }
+        .login-box .links a { color: #66ccff; text-decoration: none; }
+        .login-box .links a:hover { text-decoration: underline; }
+        .msg { margin-top: 16px; font-size: 14px; min-height: 24px; color: #ffa07a; }
+        .msg.success { color: #7bed9f; }
+        .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        .remember-row label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .remember-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: #66ccff;
+        }
+        .auto-logout {
+            font-size: 12px;
+            opacity: 0.4;
+            margin-top: 12px;
+        }
+        .auto-logout a {
+            color: #66ccff;
+            text-decoration: none;
+        }
+        .auto-logout a:hover {
+            text-decoration: underline;
+        }
+        .permission-denied {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(8px);
+        }
+        .permission-denied.show {
+            display: flex;
+        }
+        .permission-box {
+            background: rgba(30, 0, 0, 0.8);
+            border: 2px solid #ff4444;
+            padding: 60px 80px;
+            border-radius: 24px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+        }
+        .permission-box .icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .permission-box h2 {
+            font-size: 32px;
+            color: #ff6b6b;
+            margin-bottom: 12px;
+        }
+        .permission-box p {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+        .permission-box .btn-close {
+            padding: 12px 40px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            color: #222;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .permission-box .btn-close:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="permission-denied" id="permissionDenied">
+        <div class="permission-box">
+            <span class="icon">🚫</span>
+            <h2>权限不足</h2>
+            <p>你当前没有访问管理员区域的权限。<br>此区域仅限 <strong>STAR_ADMIN</strong> 访问。</p>
+            <button class="btn-close" onclick="closePermissionDenied()">我知道了</button>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <div class="nav-left">
+            <img src="toxiang.jpg" alt="头像" class="avatar">
+            <span class="logo">⭐ Star_Ming</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="diary.html">日记</a>
+            <a href="dynamic.html">动态</a>
+            <a href="about.html">关于</a>
+            <a href="guestbook.html">留言板</a>
+            <a href="#" class="admin-link" onclick="checkAdminAccess(event)">⚙️ 管理</a>
+            <span class="user-info" id="userDisplay">👤 <strong>未登录</strong></span>
+            <a href="#" id="loginBtn">登录</a>
+        </div>
+    </div>
+
+    <div class="login-box">
+        <h1>🌟 登录</h1>
+        <div class="sub">登录以进入管理后台</div>
+
+        <input type="text" id="username" placeholder="用户名" value="STAR_ADMIN">
+        <input type="password" id="password" placeholder="密码" value="114514we">
+
+        <div class="remember-row">
+            <label>
+                <input type="checkbox" id="rememberMe" checked> 记住我（自动登录）
+            </label>
+        </div>
+
+        <button onclick="handleLogin()">登 录</button>
+
+        <div id="loginMsg" class="msg"></div>
+
+        <div class="auto-logout">
+            不想用了？ <a href="#" onclick="logout()">退出登录</a>
+        </div>
+
+        <div class="links">
+            还没有账号？ <a href="register.html">立即注册</a>
+        </div>
+    </div>
+
+    <script>
+    window.onload = function() {
+        const isAdmin = localStorage.getItem('isAdmin');
+        if (isAdmin === 'true') {
+            window.location.href = 'admin.html';
+        }
+    };
+
+    function handleLogin() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const rememberMe = document.getElementById('rememberMe').checked;
+        const msgEl = document.getElementById('loginMsg');
+
+        if (username === 'STAR_ADMIN' && password === '114514we') {
+            msgEl.className = 'msg success';
+            msgEl.textContent = '✅ 登录成功！';
+
+            if (rememberMe) {
+                localStorage.setItem('isAdmin', 'true');
+                localStorage.setItem('username', username);
+                localStorage.setItem('role', 'admin');
+            } else {
+                sessionStorage.setItem('isAdmin', 'true');
+                sessionStorage.setItem('username', username);
+                sessionStorage.setItem('role', 'admin');
+            }
+
+            setTimeout(function() {
+                window.location.href = 'admin.html';
+            }, 400);
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users') || '{}');
+        if (users[username] && users[username] === password) {
+            msgEl.className = 'msg success';
+            msgEl.textContent = '✅ 登录成功！欢迎回来，' + username + '！';
+
+            if (rememberMe) {
+                localStorage.setItem('username', username);
+                localStorage.setItem('role', 'user');
+            } else {
+                sessionStorage.setItem('username', username);
+                sessionStorage.setItem('role', 'user');
+            }
+
+            setTimeout(function() {
+                window.location.href = 'index.html';
+            }, 400);
+            return;
+        } else if (users[username]) {
+            msgEl.className = 'msg';
+            msgEl.textContent = '❌ 密码错误，请重试。';
+        } else {
+            msgEl.className = 'msg';
+            msgEl.textContent = '❌ 用户名不存在，请先注册。';
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('isAdmin');
+        localStorage.removeItem('username');
+        localStorage.removeItem('role');
+        sessionStorage.removeItem('isAdmin');
+        sessionStorage.removeItem('username');
+        sessionStorage.removeItem('role');
+        alert('已退出登录');
+        window.location.href = 'login.html';
+    }
+
+    function checkAdminAccess(event) {
+        event.preventDefault();
+        const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+        if (role === 'admin') {
+            window.location.href = 'admin.html';
+        } else {
+            document.getElementById('permissionDenied').classList.add('show');
+        }
+    }
+
+    function closePermissionDenied() {
+        document.getElementById('permissionDenied').classList.remove('show');
+    }
+
+    document.getElementById('permissionDenied').addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.remove('show');
+        }
+    });
+    </script>
+</body>
+</html>

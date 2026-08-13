@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>动态 - Star_Ming的个人网站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: url('star.jpg') center/cover fixed;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-links a:hover {
+            color: white;
+            border-bottom-color: #66ccff;
+        }
+        .nav-links .admin-link {
+            color: #ffd700;
+            border-bottom-color: #ffd700;
+        }
+        .nav-links .admin-link:hover {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+        .user-info {
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 30px;
+        }
+        .user-info strong {
+            opacity: 1;
+            color: #66ccff;
+        }
+        .panel {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(10px);
+            padding: 80px 100px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 900px;
+            min-height: 400px;
+            width: 70%;
+            color: white;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 80px;
+        }
+        .panel h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .panel .post {
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+        .panel .post .time {
+            font-size: 13px;
+            opacity: 0.5;
+        }
+        .panel .post p {
+            font-size: 18px;
+            line-height: 1.6;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .permission-denied {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(8px);
+        }
+        .permission-denied.show {
+            display: flex;
+        }
+        .permission-box {
+            background: rgba(30, 0, 0, 0.8);
+            border: 2px solid #ff4444;
+            padding: 60px 80px;
+            border-radius: 24px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+        }
+        .permission-box .icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .permission-box h2 {
+            font-size: 32px;
+            color: #ff6b6b;
+            margin-bottom: 12px;
+        }
+        .permission-box p {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+        .permission-box .btn-close {
+            padding: 12px 40px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            color: #222;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .permission-box .btn-close:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="permission-denied" id="permissionDenied">
+        <div class="permission-box">
+            <span class="icon">🚫</span>
+            <h2>权限不足</h2>
+            <p>你当前没有访问管理员区域的权限。<br>此区域仅限 <strong>STAR_ADMIN</strong> 访问。</p>
+            <button class="btn-close" onclick="closePermissionDenied()">我知道了</button>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <div class="nav-left">
+            <img src="toxiang.jpg" alt="头像" class="avatar">
+            <span class="logo">⭐ Star_Ming</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="diary.html">日记</a>
+            <a href="dynamic.html">动态</a>
+            <a href="about.html">关于</a>
+            <a href="guestbook.html">留言板</a>
+            <a href="#" class="admin-link" onclick="checkAdminAccess(event)">⚙️ 管理</a>
+            <span class="user-info" id="userDisplay">👤 <strong>未登录</strong></span>
+            <a href="#" id="loginBtn">登录</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h1>📢 最新动态</h1>
+
+        <div class="post">
+            <div class="time">今天 12:30</div>
+            <p>🎉 留言板正式上线！大家快来留言吧！</p>
+        </div>
+
+        <div class="post">
+            <div class="time">今天 09:00</div>
+            <p>☀️ 新的一天开始了，加油！</p>
+        </div>
+
+        <div class="post">
+            <div class="time">昨天 19:30</div>
+            <p>🚀 个人网站正式上线啦！欢迎大家来逛逛~</p>
+        </div>
+
+        <div class="post">
+            <div class="time">昨天 14:20</div>
+            <p>📷 在B站上传了新视频，大家记得去看哦！</p>
+        </div>
+
+        <div class="post">
+            <div class="time">8月10日 22:15</div>
+            <p>🌌 今晚的星空特别美，拍了好多照片。</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const username = localStorage.getItem('username') || sessionStorage.getItem('username');
+            const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+            const userDisplay = document.getElementById('userDisplay');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (username) {
+                const roleLabel = role === 'admin' ? ' (管理员)' : '';
+                userDisplay.innerHTML = '👤 <strong>' + username + '</strong>' + roleLabel;
+                loginBtn.textContent = '退出';
+                loginBtn.href = '#';
+                loginBtn.onclick = function(e) {
+                    e.preventDefault();
+                    if (confirm('确认退出登录吗？')) {
+                        localStorage.removeItem('isAdmin');
+                        localStorage.removeItem('username');
+                        localStorage.removeItem('role');
+                        sessionStorage.removeItem('isAdmin');
+                        sessionStorage.removeItem('username');
+                        sessionStorage.removeItem('role');
+                        window.location.reload();
+                    }
+                };
+            } else {
+                userDisplay.innerHTML = '👤 <strong>未登录</strong>';
+                loginBtn.textContent = '登录';
+                loginBtn.href = 'login.html';
+                loginBtn.onclick = null;
+            }
+        })();
+
+        function checkAdminAccess(event) {
+            event.preventDefault();
+            const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+            if (role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                document.getElementById('permissionDenied').classList.add('show');
+            }
+        }
+
+        function closePermissionDenied() {
+            document.getElementById('permissionDenied').classList.remove('show');
+        }
+
+        document.getElementById('permissionDenied').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

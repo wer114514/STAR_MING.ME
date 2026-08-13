@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员后台 - Star_Ming</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: url('star.jpg') center/cover fixed;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-links a:hover {
+            color: white;
+            border-bottom-color: #66ccff;
+        }
+        .user-info {
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 30px;
+        }
+        .user-info strong {
+            opacity: 1;
+            color: #ffd700;
+        }
+        .panel {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(10px);
+            padding: 40px 50px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 1000px;
+            width: 90%;
+            color: white;
+            margin-top: 80px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .panel h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .panel .sub {
+            font-size: 16px;
+            opacity: 0.7;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .admin-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .admin-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+        .admin-card .icon { font-size: 28px; display: block; margin-bottom: 6px; }
+        .admin-card .label { font-size: 14px; opacity: 0.8; }
+        .admin-card .badge {
+            font-size: 12px;
+            background: rgba(102,204,255,0.2);
+            color: #66ccff;
+            padding: 2px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+        .function-area {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .function-area h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #66ccff;
+        }
+        .function-area textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.06);
+            color: white;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 12px;
+        }
+        .function-area textarea::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        .function-area input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.06);
+            color: white;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+        .function-area input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        .btn-primary {
+            background: #66ccff;
+            color: #222;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(102,204,255,0.3);
+        }
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-danger:hover {
+            transform: scale(1.05);
+        }
+        .item-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .item-list .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .item-list .item .content {
+            flex: 1;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .item-list .item .time {
+            font-size: 12px;
+            opacity: 0.4;
+            margin-right: 16px;
+        }
+        .empty-tip {
+            opacity: 0.4;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 28px;
+            border-radius: 40px;
+            transition: 0.3s;
+        }
+        .back-link:hover {
+            color: white;
+            border-color: rgba(255,255,255,0.3);
+        }
+        .tab-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid transparent;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background: rgba(102,204,255,0.15);
+            border-color: #66ccff;
+            color: white;
+        }
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .logout-link {
+            margin-top: 16px;
+            font-size: 13px;
+            opacity: 0.4;
+            text-align: center;
+        }
+        .logout-link a {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        .logout-link a:hover {
+            text-decoration: underline;
+            opacity: 1;
+        }
+        .panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+        .panel::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        .permission-denied {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(8px);
+        }
+        .permission-denied.show {
+            display: flex;
+        }
+        .permission-box {
+            background: rgba(30, 0, 0, 0.8);
+            border: 2px solid #ff4444;
+            padding: 60px 80px;
+            border-radius: 24px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+        }
+        .permission-box .icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .permission-box h2 {
+            font-size: 32px;
+            color: #ff6b6b;
+            margin-bottom: 12px;
+        }
+        .permission-box p {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+        .permission-box .btn-close {
+            padding: 12px 40px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            color: #222;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .permission-box .btn-close:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="permission-denied" id="permissionDenied">
+        <div class="permission-box">
+            <span class="icon">🚫</span>
+            <h2>权限不足</h2>
+            <p>你当前没有访问管理员区域的权限。<br>此区域仅限 <strong>STAR_ADMIN</strong> 访问。</p>
+            <button class="btn-close" onclick="closePermissionDenied()">我知道了</button>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <div class="nav-left">
+            <img src="toxiang.jpg" alt="头像" class="avatar">
+            <span class="logo">⭐ Star_Ming</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="diary.html">日记</a>
+            <a href="dynamic.html">动态</a>
+            <a href="about.html">关于</a>
+            <a href="guestbook.html">留言板</a>
+            <span class="user-info" id="userDisplay">👤 <strong>加载中...</strong></span>
+            <a href="#" onclick="logout()" style="color:#ff6b6b;">退出</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h1>🔐 管理员后台</h1>
+        <div class="sub">欢迎回来，<strong>STAR_ADMIN</strong>！</div>
+
+        <div class="admin-grid">
+            <div class="admin-card" onclick="switchTab('announce')">
+                <span class="icon">📝</span>
+                <span class="label">发布公告</span>
+                <span class="badge" id="announceCount">0</span>
+            </div>
+            <div class="admin-card" onclick="switchTab('users')">
+                <span class="icon">👥</span>
+                <span class="label">用户管理</span>
+                <span class="badge" id="userCount">0</span>
+            </div>
+            <div class="admin-card" onclick="switchTab('comments')">
+                <span class="icon">💬</span>
+                <span class="label">评论审核</span>
+                <span class="badge" id="commentCount">待审 0</span>
+            </div>
+        </div>
+
+        <div class="function-area">
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="announce" onclick="switchTab('announce')">📝 公告管理</button>
+                <button class="tab-btn" data-tab="users" onclick="switchTab('users')">👥 用户列表</button>
+                <button class="tab-btn" data-tab="comments" onclick="switchTab('comments')">💬 评论审核</button>
+            </div>
+
+            <div class="tab-content active" id="tab-announce">
+                <h3>发布新公告</h3>
+                <input type="text" id="announceTitle" placeholder="公告标题">
+                <textarea id="announceContent" placeholder="公告内容..."></textarea>
+                <button class="btn-primary" onclick="publishAnnounce()">📤 发布公告</button>
+
+                <h3 style="margin-top: 24px;">已发布公告</h3>
+                <div class="item-list" id="announceList">
+                    <div class="empty-tip">暂无公告</div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-users">
+                <h3>注册用户列表</h3>
+                <div class="item-list" id="userList">
+                    <div class="empty-tip">暂无注册用户</div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-comments">
+                <h3>待审核评论</h3>
+                <div class="item-list" id="commentList">
+                    <div class="empty-tip">暂无待审核评论</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="index.html" class="back-link">← 返回首页</a>
+            <div class="logout-link">
+                <a href="#" onclick="logout()">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const isAdmin = localStorage.getItem('isAdmin') || sessionStorage.getItem('isAdmin');
+        if (isAdmin !== 'true') {
+            window.location.href = 'index.html';
+        }
+
+        const username = localStorage.getItem('username') || sessionStorage.getItem('username');
+        if (username) {
+            document.getElementById('userDisplay').innerHTML = '👤 <strong>' + username + ' (管理员)</strong>';
+        }
+
+        const STORAGE_KEYS = {
+            ANNOUNCEMENTS: 'admin_announcements',
+            USERS: 'users',
+            COMMENTS: 'admin_comments'
+        };
+
+        function getData(key) {
+            try {
+                return JSON.parse(localStorage.getItem(key)) || [];
+            } catch { return []; }
+        }
+
+        function setData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function initData() {
+            if (!localStorage.getItem(STORAGE_KEYS.ANNOUNCEMENTS)) {
+                setData(STORAGE_KEYS.ANNOUNCEMENTS, [
+                    { id: 1, title: '🎉 网站上线啦！', content: 'Star_Ming的个人网站正式上线，欢迎大家来玩！', time: '2026-08-12 20:00' }
+                ]);
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.COMMENTS)) {
+                setData(STORAGE_KEYS.COMMENTS, [
+                    { id: 1, user: '访客', content: '这个网站真好看！星空背景太美了~', time: '2026-08-12 19:30', status: 'pending' },
+                    { id: 2, user: '小明', content: '支持一下！', time: '2026-08-12 19:45', status: 'pending' }
+                ]);
+            }
+        }
+        initData();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.toggle('active', el.id === 'tab-' + tab);
+            });
+            refreshAll();
+        }
+
+        function publishAnnounce() {
+            const title = document.getElementById('announceTitle').value.trim();
+            const content = document.getElementById('announceContent').value.trim();
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+            const announcements = getData(STORAGE_KEYS.ANNOUNCEMENTS);
+            announcements.unshift({
+                id: Date.now(),
+                title: title,
+                content: content,
+                time: new Date().toLocaleString()
+            });
+            setData(STORAGE_KEYS.ANNOUNCEMENTS, announcements);
+            document.getElementById('announceTitle').value = '';
+            document.getElementById('announceContent').value = '';
+            refreshAnnounceList();
+            updateBadges();
+            alert('✅ 公告发布成功！');
+        }
+
+        function deleteAnnounce(id) {
+            if (!confirm('确认删除这条公告吗？')) return;
+            let announcements = getData(STORAGE_KEYS.ANNOUNCEMENTS);
+            announcements = announcements.filter(item => item.id !== id);
+            setData(STORAGE_KEYS.ANNOUNCEMENTS, announcements);
+            refreshAnnounceList();
+            updateBadges();
+        }
+
+        function refreshAnnounceList() {
+            const container = document.getElementById('announceList');
+            const announcements = getData(STORAGE_KEYS.ANNOUNCEMENTS);
+            if (announcements.length === 0) {
+                container.innerHTML = '<div class="empty-tip">暂无公告</div>';
+                return;
+            }
+            container.innerHTML = announcements.map(item => `
+                <div class="item">
+                    <div>
+                        <div class="content"><strong>${item.title}</strong>：${item.content}</div>
+                        <div class="time">${item.time}</div>
+                    </div>
+                    <button class="btn-danger" onclick="deleteAnnounce(${item.id})">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function refreshUserList() {
+            const container = document.getElementById('userList');
+            const users = getData(STORAGE_KEYS.USERS);
+            const userArray = Object.keys(users);
+            if (userArray.length === 0) {
+                container.innerHTML = '<div class="empty-tip">暂无注册用户</div>';
+                return;
+            }
+            container.innerHTML = userArray.map(username => `
+                <div class="item">
+                    <span class="content">👤 ${username}</span>
+                    <span style="font-size:12px;opacity:0.4;">已注册</span>
+                </div>
+            `).join('');
+        }
+
+        function approveComment(id) {
+            let comments = getData(STORAGE_KEYS.COMMENTS);
+            comments = comments.filter(item => item.id !== id);
+            setData(STORAGE_KEYS.COMMENTS, comments);
+            refreshCommentList();
+            updateBadges();
+        }
+
+        function rejectComment(id) {
+            if (!confirm('确认拒绝这条评论吗？')) return;
+            let comments = getData(STORAGE_KEYS.COMMENTS);
+            comments = comments.filter(item => item.id !== id);
+            setData(STORAGE_KEYS.COMMENTS, comments);
+            refreshCommentList();
+            updateBadges();
+        }
+
+        function refreshCommentList() {
+            const container = document.getElementById('commentList');
+            const comments = getData(STORAGE_KEYS.COMMENTS).filter(item => item.status === 'pending');
+            if (comments.length === 0) {
+                container.innerHTML = '<div class="empty-tip">暂无待审核评论 ✅</div>';
+                return;
+            }
+            container.innerHTML = comments.map(item => `
+                <div class="item">
+                    <div>
+                        <div class="content"><strong>${item.user}</strong>：${item.content}</div>
+                        <div class="time">${item.time}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn-primary" style="padding:4px 16px;font-size:13px;" onclick="approveComment(${item.id})">✅ 通过</button>
+                        <button class="btn-danger" onclick="rejectComment(${item.id})">❌ 拒绝</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateBadges() {
+            const announcements = getData(STORAGE_KEYS.ANNOUNCEMENTS);
+            document.getElementById('announceCount').textContent = announcements.length;
+
+            const users = getData(STORAGE_KEYS.USERS);
+            document.getElementById('userCount').textContent = Object.keys(users).length;
+
+            const comments = getData(STORAGE_KEYS.COMMENTS).filter(item => item.status === 'pending');
+            document.getElementById('commentCount').textContent = '待审 ' + comments.length;
+        }
+
+        function refreshAll() {
+            refreshAnnounceList();
+            refreshUserList();
+            refreshCommentList();
+            updateBadges();
+        }
+
+        function logout() {
+            if (confirm('确认退出登录吗？')) {
+                localStorage.removeItem('isAdmin');
+                localStorage.removeItem('username');
+                localStorage.removeItem('role');
+                sessionStorage.removeItem('isAdmin');
+                sessionStorage.removeItem('username');
+                sessionStorage.removeItem('role');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function checkAdminAccess(event) {
+            event.preventDefault();
+            const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+            if (role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                document.getElementById('permissionDenied').classList.add('show');
+            }
+        }
+
+        function closePermissionDenied() {
+            document.getElementById('permissionDenied').classList.remove('show');
+        }
+
+        document.getElementById('permissionDenied').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+
+        refreshAll();
+    </script>
+</body>
+</html>
