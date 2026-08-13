@@ -95,7 +95,7 @@
             margin-top: 80px;
         }
         .login-box h1 { font-size: 32px; margin-bottom: 8px; }
-        .login-box .sub { opacity: 0.6; font-size: 14px; margin-bottom: 30px; }
+        .login-box .sub { font-size: 14px; opacity: 0.6; margin-bottom: 30px; }
         .login-box input {
             width: 100%;
             padding: 14px 18px;
@@ -245,7 +245,7 @@
             <a href="dynamic.html">动态</a>
             <a href="about.html">关于</a>
             <a href="guestbook.html">留言板</a>
-            <a href="#" class="admin-link" onclick="checkAdminAccess(event)">⚙️ 管理</a>
+            <a href="https://wer114514.github.io" target="_blank">🌌 模拟器</a>
             <span class="user-info" id="userDisplay">👤 <strong>未登录</strong></span>
             <a href="#" id="loginBtn">登录</a>
         </div>
@@ -255,7 +255,6 @@
         <h1>🌟 登录</h1>
         <div class="sub">登录可解锁更多功能（虽然普通用户登陆和没登陆基本都一样）</div>
 
-        <!-- 已删除默认值 -->
         <input type="text" id="username" placeholder="用户名">
         <input type="password" id="password" placeholder="密码">
 
@@ -292,50 +291,50 @@
         const rememberMe = document.getElementById('rememberMe').checked;
         const msgEl = document.getElementById('loginMsg');
 
-        if (username === 'STAR_ADMIN' && password === '114514we') {
-            msgEl.className = 'msg success';
-            msgEl.textContent = '✅ 登录成功！';
-
-            if (rememberMe) {
-                localStorage.setItem('isAdmin', 'true');
-                localStorage.setItem('username', username);
-                localStorage.setItem('role', 'admin');
-            } else {
-                sessionStorage.setItem('isAdmin', 'true');
-                sessionStorage.setItem('username', username);
-                sessionStorage.setItem('role', 'admin');
-            }
-
-            setTimeout(function() {
-                window.location.href = 'admin.html';
-            }, 400);
+        if (!username || !password) {
+            msgEl.className = 'msg';
+            msgEl.textContent = '⚠️ 请输入用户名和密码';
             return;
         }
 
-        const users = JSON.parse(localStorage.getItem('users') || '{}');
-        if (users[username] && users[username] === password) {
-            msgEl.className = 'msg success';
-            msgEl.textContent = '✅ 登录成功！欢迎回来，' + username + '！';
+        // ===== 向 InfinityFree 后端发送请求 =====
+        fetch('https://starming.free.je/login_api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', username: username, password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                msgEl.className = 'msg success';
+                msgEl.textContent = '✅ 登录成功！欢迎 ' + data.username;
 
-            if (rememberMe) {
-                localStorage.setItem('username', username);
-                localStorage.setItem('role', 'user');
+                if (rememberMe) {
+                    localStorage.setItem('isAdmin', data.role === 'admin' ? 'true' : 'false');
+                    localStorage.setItem('username', data.username);
+                    localStorage.setItem('role', data.role);
+                } else {
+                    sessionStorage.setItem('isAdmin', data.role === 'admin' ? 'true' : 'false');
+                    sessionStorage.setItem('username', data.username);
+                    sessionStorage.setItem('role', data.role);
+                }
+
+                setTimeout(function() {
+                    if (data.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                }, 500);
             } else {
-                sessionStorage.setItem('username', username);
-                sessionStorage.setItem('role', 'user');
+                msgEl.className = 'msg';
+                msgEl.textContent = '❌ ' + data.message;
             }
-
-            setTimeout(function() {
-                window.location.href = 'index.html';
-            }, 400);
-            return;
-        } else if (users[username]) {
+        })
+        .catch(function(err) {
             msgEl.className = 'msg';
-            msgEl.textContent = '❌ 密码错误，请重试。';
-        } else {
-            msgEl.className = 'msg';
-            msgEl.textContent = '❌ 用户名不存在，请先注册。';
-        }
+            msgEl.textContent = '❌ 网络错误，请稍后重试';
+        });
     }
 
     function logout() {

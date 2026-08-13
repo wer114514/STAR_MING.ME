@@ -213,7 +213,7 @@
             <a href="dynamic.html">动态</a>
             <a href="about.html">关于</a>
             <a href="guestbook.html">留言板</a>
-            <a href="#" class="admin-link" onclick="checkAdminAccess(event)">⚙️ 管理</a>
+            <a href="https://wer114514.github.io" target="_blank">🌌 模拟器</a>
             <span class="user-info" id="userDisplay">👤 <strong>未登录</strong></span>
             <a href="#" id="loginBtn">登录</a>
         </div>
@@ -224,7 +224,7 @@
         <div class="sub">创建一个新账号</div>
 
         <input type="text" id="newUser" placeholder="设置用户名">
-        <input type="password" id="newPass" placeholder="设置密码">
+        <input type="password" id="newPass" placeholder="设置密码（至少6位）">
         <input type="password" id="confirmPass" placeholder="确认密码">
 
         <button onclick="handleRegister()">注 册</button>
@@ -259,17 +259,26 @@
             return;
         }
 
-        const users = JSON.parse(localStorage.getItem('users') || '{}');
-        if (users[newUser]) {
+        // ===== 向 InfinityFree 后端发送注册请求 =====
+        fetch('https://starming.free.je/login_api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'register', username: newUser, password: newPass })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                msgEl.className = 'msg success';
+                msgEl.textContent = '✅ ' + data.message + '！请去登录。';
+            } else {
+                msgEl.className = 'msg';
+                msgEl.textContent = '❌ ' + data.message;
+            }
+        })
+        .catch(function(err) {
             msgEl.className = 'msg';
-            msgEl.textContent = '❌ 用户名已被注册，请换一个。';
-            return;
-        }
-        users[newUser] = newPass;
-        localStorage.setItem('users', JSON.stringify(users));
-
-        msgEl.className = 'msg success';
-        msgEl.textContent = '✅ 注册成功！请去登录。';
+            msgEl.textContent = '❌ 网络错误，请稍后重试';
+        });
     }
 
     function checkAdminAccess(event) {
